@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Alphaman ...   BIS Entity List — ecfr.gov 전체 조회</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0a0e1a;color:#e2e8f0;font-family:'Segoe UI','Noto Sans KR',sans-serif;font-size:14px}
+a{color:#60a5fa}
+@keyframes spin{to{transform:rotate(360deg)}}
+#hdr{background:linear-gradient(135deg,#0f172a,#1e1b4b 50%,#0f172a);border-bottom:1px solid #1e3a5f;padding:20px 24px}
+#hdr h1{font-size:20px;font-weight:700;color:#f8fafc;margin-bottom:4px}
+#hdr p{font-size:12px;color:#94a3b8}
+.srow{display:flex;gap:12px;margin-top:14px;flex-wrap:wrap;align-items:center}
+.sb{background:#0f172a;border:1px solid #1e293b;border-radius:8px;padding:7px 14px}
+.sb .sl{font-size:11px;color:#64748b;margin-bottom:2px}
+.sb .sv{font-size:14px;font-weight:700;color:#f1f5f9}
+#loadBtn{background:#1d4ed8;border:none;color:#fff;padding:10px 22px;border-radius:8px;cursor:pointer;font-size:14px;font-weight:700}
+#loadBtn:disabled{background:#334155;cursor:default}
+#progWrap{margin-top:12px;display:none}
+#progLabel{font-size:12px;color:#94a3b8;margin-bottom:5px}
+#progBar{height:5px;background:#1e293b;border-radius:3px;overflow:hidden}
+#progFill{height:100%;background:linear-gradient(90deg,#1d4ed8,#7c3aed);border-radius:3px;width:0;transition:width .3s}
+#errBox{margin-top:10px;font-size:12px;color:#fbbf24;background:#1c1400;padding:8px 14px;border-radius:6px;display:none;line-height:1.7;white-space:pre-wrap}
+#okBox{margin-top:10px;font-size:12px;color:#6ee7b7;background:#022c22;padding:8px 14px;border-radius:6px;display:none}
+#ctrl{max-width:1300px;margin:18px auto 0;padding:0 24px;display:none}
+.crow{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+#si{flex:1;min-width:200px;background:#1e293b;border:1px solid #334155;color:#e2e8f0;padding:9px 14px;border-radius:10px;font-size:14px}
+#si:focus{outline:2px solid #3b82f6}
+select,.sbt{background:#1e293b;border:1px solid #334155;color:#e2e8f0;padding:9px 14px;border-radius:10px;font-size:13px;cursor:pointer}
+.ctabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.ctab{padding:5px 13px;border-radius:16px;font-size:12px;font-weight:600;cursor:pointer;border:1px solid #334155;background:#1e293b;color:#94a3b8}
+.ctab.active{background:#1d4ed8;border-color:#3b82f6;color:#fff}
+#rc{font-size:12px;color:#64748b;margin-bottom:10px}
+#main{max-width:1300px;margin:0 auto;padding:0 24px 40px;display:none}
+.tw{background:#111827;border-radius:12px;border:1px solid #1e293b;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead tr{border-bottom:1px solid #1e293b}
+th{padding:10px 12px;text-align:left;color:#64748b;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;background:#0f172a;white-space:nowrap;cursor:pointer;user-select:none}
+th:hover,th.sorted{color:#93c5fd}
+td{padding:9px 12px;vertical-align:top;border-bottom:1px solid #1e293b}
+tbody tr{cursor:pointer}
+tbody tr:nth-child(even){background:#0f172a}
+tbody tr:nth-child(odd){background:#111827}
+tbody tr:hover{background:#172033!important}
+tbody tr.xp{background:#1e293b!important}
+.nc{color:#475569;text-align:center;width:46px;vertical-align:middle}
+.nm{font-weight:600;color:#f1f5f9;line-height:1.5}
+.al{font-size:11px;color:#64748b;margin-top:3px}
+.cbadge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;background:#1e293b;color:#94a3b8;border:1px solid #334155;white-space:nowrap}
+.addr{font-size:11px;color:#475569;line-height:1.6;max-width:240px}
+.pol{font-size:11px;max-width:180px;color:#94a3b8}
+.pol-d{color:#fca5a5!important}
+.pol-c{color:#fde68a!important}
+.fr{font-size:11px;color:#475569;white-space:nowrap}
+#pg{display:flex;justify-content:center;gap:6px;margin-top:16px;flex-wrap:wrap}
+.pb{background:#1e293b;border:1px solid #334155;color:#94a3b8;padding:5px 11px;border-radius:6px;cursor:pointer;font-size:13px;min-width:34px}
+.pb:disabled{background:#0f172a;color:#334155;cursor:default}
+.pb.active{background:#1d4ed8;border-color:#3b82f6;color:#fff}
+#ft{margin-top:24px;padding:14px 18px;background:#0f172a;border-radius:10px;border:1px solid #1e293b;font-size:12px;color:#475569;line-height:1.9}
+#ft strong{color:#64748b}
+#ov{display:none;position:fixed;inset:0;background:rgba(10,14,26,.85);z-index:999;align-items:center;justify-content:center;flex-direction:column;gap:16px}
+#ov.show{display:flex}
+.sp{width:50px;height:50px;border:4px solid #1e293b;border-top-color:#3b82f6;border-radius:50%;animation:spin .8s linear infinite}
+#ovMsg{color:#94a3b8;font-size:14px;text-align:center;max-width:320px;line-height:1.6}
+</style>
+</head>
+<body>
+<div id="ov"><div class="sp"></div><div id="ovMsg">ecfr.gov에서 데이터 수신 중...</div></div>
+<div id="hdr">
+  <div style="display:flex;align-items:center;gap:14px;margin-bottom:6px">
+    <div style="background:#ef4444;border-radius:8px;padding:6px 10px;font-size:18px">🚫</div>
+    <div>
+      <h1>BIS Entity List 전체 조회</h1>
+      <p>출처: <a href="https://www.ecfr.gov/current/title-15/subtitle-B/chapter-VII/subchapter-C/part-744/appendix-Supplement%20No.%204%20to%20Part%20744" target="_blank">ecfr.gov — 15 CFR Part 744, Supplement No. 4</a></p>
+    </div>
+  </div>
+  <div class="srow">
+    <div class="sb"><div class="sl">전체 등재</div><div class="sv" id="scT">—</div></div>
+    <div class="sb"><div class="sl">국가 수</div><div class="sv" id="scC">—</div></div>
+    <div class="sb"><div class="sl">검색 결과</div><div class="sv" id="scF">—</div></div>
+    <div class="sb"><div class="sl">로드 시각</div><div class="sv" id="scD" style="color:#10b981">—</div></div>
+    <button id="loadBtn" onclick="loadData()">🔄 ecfr.gov 전체 데이터 로드</button>
+  </div>
+  <div id="progWrap"><div id="progLabel">준비 중...</div><div id="progBar"><div id="progFill"></div></div></div>
+  <div id="errBox"></div>
+  <div id="okBox"></div>
+</div>
+<div id="ctrl">
+  <div class="crow">
+    <input id="si" type="text" placeholder="🔍  기업명, 국가, 주소, 별칭 검색..." oninput="onSearch()"/>
+    <select id="csel" onchange="onCS()"><option value="ALL">🌍 전체 국가</option></select>
+    <select id="ssel" onchange="onSS()"><option value="name">이름순</option><option value="country">국가순</option></select>
+    <button class="sbt" id="sdBtn" onclick="toggleDir()">↑ 오름차순</button>
+  </div>
+  <div class="ctabs" id="ctabs"></div>
+  <div id="rc"></div>
+</div>
+<div id="main">
+  <div class="tw">
+    <table>
+      <thead><tr>
+        <th class="nc">#</th>
+        <th id="th-name" onclick="setSort('name')">기업 / 단체명</th>
+        <th id="th-country" onclick="setSort('country')">국가</th>
+        <th>주소</th>
+        <th>라이선스 정책</th>
+        <th>FR 인용</th>
+      </tr></thead>
+      <tbody id="tb"></tbody>
+    </table>
+  </div>
+  <div id="pg"></div>
+  <div id="ft">
+    <strong>📌 출처 및 유의사항</strong><br>
+    • 데이터: <a href="https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-15/part-744?appendix=Supplement%20No.%204%20to%20Part%20744" target="_blank">ecfr.gov 공개 API</a> 실시간 파싱<br>
+    • 공식 원본: <a href="https://www.ecfr.gov/current/title-15/subtitle-B/chapter-VII/subchapter-C/part-744/appendix-Supplement%20No.%204%20to%20Part%20744" target="_blank">ecfr.gov — Supplement No. 4 to Part 744</a><br>
+    • 본 목록은 참고용이며 법적 효력이 없습니다.
+  </div>
+</div>
+<script>
+var S={all:[],search:'',country:'ALL',sk:'name',sd:'asc',page:1,exp:-1,PP:50};
+async function loadData(){
+  var btn=document.getElementById('loadBtn');
+  btn.disabled=true;btn.textContent='⏳ 로딩 중...';
+  document.getElementById('progWrap').style.display='block';
+  document.getElementById('ov').classList.add('show');
+  document.getElementById('errBox').style.display='none';
+  document.getElementById('okBox').style.display='none';
+  prog(5,'ecfr.gov API 호출 중...');
+  try{
+    var url='https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-15/part-744?appendix=Supplement%20No.%204%20to%20Part%20744';
+    document.getElementById('ovMsg').textContent='ecfr.gov HTML 수신 중 (대용량)...';
+    prog(10,'HTML 다운로드 중...');
+    var res=await fetch(url);
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    prog(40,'HTML 파싱 중...');
+    document.getElementById('ovMsg').textContent='테이블 데이터 파싱 중...';
+    var html=await res.text();
+    prog(60,'항목 추출 중...');
+    var entries=parseEL(html);
+    prog(85,'화면 구성 중...');
+    S.all=entries;S.page=1;S.exp=-1;
+    var ctries={};
+    entries.forEach(function(e){ctries[e.country]=(ctries[e.country]||0)+1;});
+    var nc=Object.keys(ctries).length;
+    document.getElementById('scT').textContent=entries.length.toLocaleString()+'개';
+    document.getElementById('scC').textContent=nc+'개국';
+    document.getElementById('scD').textContent=new Date().toLocaleString('ko-KR');
+    buildCsel(ctries);buildTabs(ctries);
+    prog(100,'완료');
+    document.getElementById('okBox').textContent='✅ '+entries.length.toLocaleString()+'개 항목 로드 완료 ('+nc+'개국)';
+    document.getElementById('okBox').style.display='block';
+    document.getElementById('ctrl').style.display='block';
+    document.getElementById('main').style.display='block';
+    render();
+  }catch(err){
+    console.error(err);
+    var msg='❌ 오류: '+err.message;
+    if(location.protocol==='file:')msg+='\n\n⚠️ 로컬 파일(file://)에서는 CORS 보안 정책으로 외부 API가 차단됩니다.\nGitHub Pages(https://)에 올린 후 실행하세요.';
+    document.getElementById('errBox').textContent=msg;
+    document.getElementById('errBox').style.display='block';
+  }finally{
+    btn.disabled=false;btn.textContent='🔄 ecfr.gov 전체 데이터 로드';
+    document.getElementById('progWrap').style.display='none';
+    document.getElementById('ov').classList.remove('show');
+  }
+}
+function prog(p,l){document.getElementById('progFill').style.width=p+'%';document.getElementById('progLabel').textContent=l;}
+function parseEL(html){
+  var tmp=document.createElement('div');tmp.innerHTML=html;
+  var entries=[],curCtry='';
+  tmp.querySelectorAll('table').forEach(function(tbl){
+    tbl.querySelectorAll('tr').forEach(function(tr){
+      var tds=tr.querySelectorAll('td');
+      if(tds.length<2)return;
+      var c0=tds[0]?tds[0].textContent.trim():'';
+      var c1h=tds[1]?tds[1].innerHTML:'';
+      var c1t=tds[1]?tds[1].textContent.trim():'';
+      var c2=tds[2]?tds[2].textContent.trim():'';
+      var c3=tds[3]?tds[3].textContent.trim():'';
+      var c4=tds[4]?tds[4].textContent.trim():'';
+      if(c0&&c0.match(/^[A-Z][A-Z,\s\-\/]+$/)&&c0.length>2&&c0.length<70){
+        var cn=c0.replace(/,\s*PEOPLE'S REPUBLIC OF/i,'').replace(/,\s*REPUBLIC OF/i,'').trim();
+        if(cn&&!cn.match(/^(FOR|ALL|SEE|THE|AND|OR|OF|TO|IN|ON|AT|BY|LICENSE|ITEMS)$/i))curCtry=cn;
+      }
+      if(!c1t||c1t.length<3)return;
+      var name=exName(c1t);
+      if(!name||name.length<3)return;
+      var addr=exAddr(c1t);
+      var aliases=exAliases(c1h);
+      var policy=c3||c2||'';
+      var frCite=(c4||c3||'').replace(/\s+/g,' ').trim();
+      if(frCite.length>60)frCite=frCite.substring(0,58)+'…';
+      entries.push({name:name,aliases:aliases,country:curCtry||'UNKNOWN',address:addr,policy:policy,frCite:frCite});
+    });
+  });
+  var seen={};
+  return entries.filter(function(e){var k=e.name+'|'+e.country;if(seen[k])return false;seen[k]=true;return true;});
+}
+function exName(txt){
+  var lines=txt.split(/\n/).map(function(l){return l.trim();}).filter(Boolean);
+  if(!lines.length)return '';
+  var n=lines[0];
+  var ai=n.search(/,?\s*a\.k\.a\./i);if(ai>0)n=n.substring(0,ai);
+  n=n.replace(/,\s*(No\.|Room\s|Floor\s|Building\s|Unit\s|Block\s|Flat\s|\d+\s).*/i,'');
+  return n.replace(/[,;\.—*]+$/,'').trim().substring(0,200);
+}
+function exAddr(txt){
+  var lines=txt.split(/\n/).map(function(l){return l.trim();}).filter(Boolean);
+  for(var i=1;i<lines.length&&i<7;i++){
+    var l=lines[i];
+    if(l.startsWith('—')||l.startsWith('*')||l.length<5)continue;
+    if(l.match(/\d+.*(?:Street|Road|Avenue|District|Building|Floor|No\.|Lane|Blvd)/i)||
+       l.match(/(?:Beijing|Shanghai|Shenzhen|Guangzhou|Hong Kong|Moscow|Tehran|Seoul|Tokyo|London)/i)||
+       l.match(/\d{4,6}/))
+      return l.replace(/^[—*\s]+/,'').substring(0,160);
+  }
+  return '';
+}
+function exAliases(html){
+  var aliases=[];
+  (html.match(/—([^<\n—]{3,120})/g)||[]).forEach(function(m){
+    var a=m.replace(/^—/,'').replace(/<[^>]+>/g,'').trim().replace(/[;,\.]+$/,'');
+    if(a&&a.length>2&&a.length<120&&!a.match(/^(No\.|Room|Floor|Building|and |or )/i)&&!a.match(/^\d/))aliases.push(a);
+  });
+  return aliases.slice(0,5);
+}
+function buildCsel(ctries){
+  var sel=document.getElementById('csel');
+  sel.innerHTML='<option value="ALL">🌍 전체 국가 ('+Object.keys(ctries).length+'개국)</option>';
+  Object.keys(ctries).sort().forEach(function(c){var o=document.createElement('option');o.value=c;o.textContent=c+' ('+ctries[c]+')';sel.appendChild(o);});
+}
+function buildTabs(ctries){
+  var el=document.getElementById('ctabs');
+  var sorted=Object.keys(ctries).sort(function(a,b){return ctries[b]-ctries[a];});
+  var tabs=[{k:'ALL',l:'전체',n:S.all.length}];
+  sorted.slice(0,14).forEach(function(c){tabs.push({k:c,l:c,n:ctries[c]});});
+  el.innerHTML=tabs.map(function(t){return'<button class="ctab'+(S.country===t.k?' active':'')+'" onclick="setCty(\''+escJ(t.k)+'\')">'+escH(t.l)+' <span style="opacity:.6;font-size:10px">'+t.n+'</span></button>';}).join('');
+}
+function filt(){
+  var q=S.search.toLowerCase();
+  return S.all.filter(function(e){
+    var ms=!q||(e.name||'').toLowerCase().indexOf(q)>=0||(e.country||'').toLowerCase().indexOf(q)>=0||(e.address||'').toLowerCase().indexOf(q)>=0||(e.aliases||[]).join(' ').toLowerCase().indexOf(q)>=0;
+    return ms&&(S.country==='ALL'||e.country===S.country);
+  });
+}
+function srt(list){
+  return list.slice().sort(function(a,b){var va=(a[S.sk]||'').toLowerCase(),vb=(b[S.sk]||'').toLowerCase();if(va<vb)return S.sd==='asc'?-1:1;if(va>vb)return S.sd==='asc'?1:-1;return 0;});
+}
+function render(){
+  var f=filt(),s=srt(f),total=s.length;
+  var pages=Math.max(1,Math.ceil(total/S.PP));
+  if(S.page>pages)S.page=pages;
+  var sl=s.slice((S.page-1)*S.PP,S.page*S.PP);
+  document.getElementById('scF').textContent=total.toLocaleString()+'개';
+  document.getElementById('rc').textContent=total.toLocaleString()+'개 항목 ('+sl.length+'개 표시 · '+S.page+'/'+pages+' 페이지)';
+  var rows='';
+  for(var i=0;i<sl.length;i++){
+    var e=sl[i],idx=(S.page-1)*S.PP+i+1,ex=S.exp===idx;
+    var alH=e.aliases&&e.aliases.length?'<div class="al">별칭: '+escH(e.aliases.join(' / '))+'</div>':'';
+    var adH=ex&&e.address?'<div class="addr" style="margin-top:5px">📍 '+escH(e.address)+'</div>':'';
+    var isDeny=(e.policy||'').toLowerCase().indexOf('denial')>=0;
+    var polTxt=(e.policy||'').replace(/For all items subject to the EAR[\.;,]?/gi,'').replace(/See §[^\.\n]+\./g,'').replace(/\(See[^\)]+\)/g,'').replace(/\s+/g,' ').trim();
+    if(polTxt.length>80)polTxt=polTxt.substring(0,78)+'…';
+    if(!polTxt.trim())polTxt=isDeny?'Presumption of denial':'Case-by-case';
+    rows+='<tr class="'+(ex?'xp':'')+'" onclick="togR('+idx+')">' +
+      '<td class="nc">'+idx+'</td>' +
+      '<td><div class="nm">'+escH(e.name)+'</div>'+alH+adH+'</td>' +
+      '<td style="vertical-align:middle"><span class="cbadge">'+escH(e.country)+'</span></td>' +
+      '<td class="addr">'+escH(e.address||'—')+'</td>' +
+      '<td class="pol '+(isDeny?'pol-d':'pol-c')+'">'+escH(polTxt)+'</td>' +
+      '<td class="fr">'+escH(e.frCite||'—')+'</td></tr>';
+  }
+  document.getElementById('tb').innerHTML=rows;
+  var hdrs={name:'기업 / 단체명',country:'국가'};
+  Object.keys(hdrs).forEach(function(k){var th=document.getElementById('th-'+k);if(!th)return;th.textContent=hdrs[k]+(S.sk===k?(S.sd==='asc'?' ▲':' ▼'):'');th.className=S.sk===k?'sorted':'';});
+  renderPg(pages);
+}
+function renderPg(pages){
+  var el=document.getElementById('pg');if(pages<=1){el.innerHTML='';return;}
+  var h='<button class="pb" onclick="gp(1)"'+(S.page===1?' disabled':'')+'>◀◀</button>';
+  h+='<button class="pb" onclick="gp('+(S.page-1)+')"'+(S.page===1?' disabled':'')+'>◀</button>';
+  var st=Math.max(1,Math.min(S.page-3,pages-6));
+  for(var p=st;p<=Math.min(st+6,pages);p++)h+='<button class="pb'+(p===S.page?' active':'')+'" onclick="gp('+p+')">'+p+'</button>';
+  h+='<button class="pb" onclick="gp('+(S.page+1)+')"'+(S.page===pages?' disabled':'')+'>▶</button>';
+  h+='<button class="pb" onclick="gp('+pages+')"'+(S.page===pages?' disabled':'')+'>▶▶</button>';
+  el.innerHTML=h;
+}
+function onSearch(){S.search=document.getElementById('si').value;S.page=1;render();}
+function onCS(){S.country=document.getElementById('csel').value;S.page=1;updTabs();render();}
+function setCty(c){S.country=c;document.getElementById('csel').value=c;S.page=1;updTabs();render();}
+function setSort(k){if(S.sk===k){S.sd=S.sd==='asc'?'desc':'asc';}else{S.sk=k;S.sd='asc';}S.page=1;render();}
+function onSS(){S.sk=document.getElementById('ssel
